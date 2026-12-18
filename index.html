@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Cravings · IIM Lucknow food survey</title>
+<meta name="description" content="A 6-minute game-style survey on how IIM Lucknow eats. Student project for Swiggy's Food for Thought 2.0 case competition.">
+<meta property="og:title" content="Campus Cravings: what's your food personality?">
+<meta property="og:description" content="6 minutes, 15 swipes, one food personality, and a ₹1,000 lucky draw.">
+<meta name="theme-color" content="#FF5200">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#FF5200; --orange2:#FC8019; --peach:#FFE3D3; --cream:#FFF6F0;
+  --ink:#282C3F; --grey:#5D606D; --line:#EADFD7; --green:#1BA672; --red:#E23744;
+  --r:22px; --shadow:0 10px 30px rgba(255,82,0,.14), 0 2px 6px rgba(40,44,63,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:18px}
+@media (min-width:720px){html{font-size:19px}}
+html,body{margin:0;min-height:100%}
+body{font-family:'Outfit',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden;line-height:1.4}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #FFB38A;outline-offset:2px}
+
+#floaters{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#floaters .f{position:absolute;top:0;opacity:.15;animation:floatUp linear infinite;will-change:transform}
+#floaters .blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.35}
+@keyframes floatUp{
+  0%{transform:translate3d(0,110vh,0) rotate(0)}
+  25%{transform:translate3d(18px,80vh,0) rotate(8deg)}
+  50%{transform:translate3d(-14px,48vh,0) rotate(-6deg)}
+  75%{transform:translate3d(16px,18vh,0) rotate(7deg)}
+  100%{transform:translate3d(0,-20vh,0) rotate(0)}
+}
+@media (prefers-reduced-motion: reduce){#floaters .f{animation:none!important;transform:none!important}}
+
+.ic{display:inline-block;background-image:url('swiggy-icons-sprite.png');background-repeat:no-repeat;flex:none}
+
+#testbar{position:sticky;top:0;z-index:20;background:#282C3F;color:#fff;font-size:.78rem;padding:8px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#testbar[hidden]{display:none}
+@media (max-width:600px){#testbar .tdesc{display:none}#testbar{padding:6px 10px;gap:6px}#testbar select{max-width:46vw}}
+#testbar b{background:#FFD400;color:#282C3F;border-radius:6px;padding:2px 7px;font-size:.72rem;letter-spacing:.5px}
+#testbar select,#testbar button{font-size:.78rem;border-radius:8px;border:0;padding:6px 8px;background:#fff;color:#282C3F;max-width:56vw}
+#testbar button{background:#FF5200;color:#fff;font-weight:700;cursor:pointer}
+
+#app{position:relative;z-index:1;width:100%;max-width:600px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:12px 18px calc(16px + env(safe-area-inset-bottom))}
+@media (min-width:900px){#app{max-width:680px;padding-top:24px}}
+header.top{display:flex;align-items:center;gap:8px;min-height:44px}
+.brand{font-weight:800;font-size:1.15rem;letter-spacing:-.2px;display:flex;align-items:center;gap:6px}
+.brand b{color:var(--orange)}
+.hbtn{border:0;background:#fff;border-radius:999px;padding:9px 13px;font-size:.8rem;font-weight:700;color:var(--grey);box-shadow:0 1px 4px rgba(0,0,0,.07);cursor:pointer;display:flex;align-items:center;gap:5px;min-height:40px}
+#soundBtn{margin-left:auto}
+.hbtn[hidden]{display:none}
+.hbtn .lbl{display:inline}
+@media (max-width:430px){.hbtn .lbl{display:none}#soundBtn{padding:9px 11px}}
+
+.tracker{margin:10px 0 4px;background:#fff;border-radius:18px;padding:12px 12px 9px;box-shadow:0 2px 10px rgba(40,44,63,.05)}
+.tracker[hidden]{display:none}
+.stages{position:relative;display:flex;justify-content:space-between;align-items:center;padding-top:26px}
+.stages .line{position:absolute;left:18px;right:18px;top:44px;height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.stages .line i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--orange2),var(--orange));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.sdot{position:relative;z-index:1;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;cursor:default;transition:transform .2s,border-color .2s}
+.sdot.reached{border-color:var(--orange);cursor:pointer}
+.sdot.cur{transform:scale(1.15);box-shadow:0 0 0 4px #FFE3D3}
+.sdot:disabled:not(.cur){opacity:.55}
+.scooter{position:absolute;top:-2px;transition:left .5s cubic-bezier(.2,.8,.2,1);transform:translateX(-50%)}
+.stage-row{display:flex;justify-content:space-between;font-size:.78rem;color:var(--grey);margin-top:7px;font-weight:500;gap:8px}
+.stage-row b{color:var(--orange)}
+
+.campus-note{display:flex;gap:8px;align-items:center;background:#FFF1E8;border:1.5px dashed #FFB38A;border-radius:14px;padding:8px 12px;font-size:.82rem;color:#8a3a12;font-weight:600;margin:6px 0 0}
+.campus-note[hidden]{display:none}
+
+main{flex:1;display:flex;flex-direction:column}
+.screen{flex:1;display:flex;flex-direction:column;animation:slideIn .35s cubic-bezier(.2,.8,.2,1)}
+.screen.back-anim{animation:slideBack .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes slideBack{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+.chip-level{align-self:flex-start;background:var(--peach);color:var(--orange);font-weight:800;font-size:.72rem;padding:6px 11px;border-radius:999px;margin:12px 0 8px;letter-spacing:.5px;text-transform:uppercase}
+h1{font-size:clamp(2rem,8vw,2.6rem);line-height:1.08;margin:8px 0 12px;letter-spacing:-.8px}
+h2{font-size:clamp(1.45rem,6vw,1.85rem);line-height:1.18;margin:2px 0 8px;letter-spacing:-.4px}
+.sub{color:var(--grey);font-size:1rem;margin:0 0 16px}
+
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+@media (min-width:720px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tile{background:#fff;border:2.5px solid transparent;border-radius:var(--r);padding:16px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:1rem;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(40,44,63,.06);transition:transform .12s,border-color .15s,background .15s;position:relative;line-height:1.22;min-height:128px;justify-content:center}
+.tile:active{transform:scale(.97)}
+.tile.on{border-color:var(--orange);background:#FFF1E8}
+.tile.on::after{content:'✓';position:absolute;top:8px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;font-size:.8rem;display:grid;place-items:center}
+
+.chips{display:flex;flex-direction:column;gap:10px}
+.chips.row{flex-direction:row;flex-wrap:wrap}
+.chip{background:#fff;border:2.5px solid transparent;border-radius:18px;padding:15px 16px;font-size:1.05rem;font-weight:600;text-align:left;cursor:pointer;box-shadow:0 2px 10px rgba(40,44,63,.06);display:flex;align-items:center;gap:12px;transition:transform .12s,border-color .15s,background .15s;min-height:60px}
+.chips.row .chip{padding:13px 16px;flex:1 1 auto;justify-content:center;min-width:76px}
+.chip:active{transform:scale(.98)}
+.chip.on{border-color:var(--orange);background:#FFF1E8}
+.chip.static{cursor:default}
+.chip.static:active{transform:none}
+
+.rank .num{width:32px;height:32px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-weight:800;font-size:.9rem;color:var(--grey);flex:none;margin-left:auto}
+.rank .chip.on .num{border:0;background:var(--orange);color:#fff}
+
+textarea,input.txt{width:100%;border:2.5px solid var(--line);border-radius:var(--r);padding:15px;font-size:1.05rem;background:#fff;outline:none;transition:border-color .15s}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input.txt:focus{border-color:var(--orange)}
+.count{font-size:.75rem;color:var(--grey);text-align:right;margin-top:4px}
+.or{display:flex;align-items:center;gap:10px;color:var(--grey);font-size:.85rem;font-weight:700;margin:14px 0 10px}
+.or::before,.or::after{content:'';flex:1;height:1.5px;background:var(--line)}
+
+.voice{background:#fff;border-radius:var(--r);padding:14px;box-shadow:0 2px 10px rgba(40,44,63,.06);display:flex;flex-direction:column;gap:10px}
+.vrow{display:flex;align-items:center;gap:12px}
+.recbtn{width:62px;height:62px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--orange2),var(--orange));color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);flex:none}
+.recbtn.on{background:var(--red);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(226,55,68,.15)}}
+.vtext{font-size:.95rem;font-weight:600;display:flex;flex-direction:column}
+.vtext small{display:block;color:var(--grey);font-weight:500;font-size:.8rem}
+.voice audio{width:100%}
+.vacts{display:flex;gap:8px}
+.vacts button{flex:1;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px;font-weight:700;font-size:.85rem;cursor:pointer}
+.verr{color:var(--red);font-size:.85rem}
+
+.mapwrap{background:#fff;border-radius:var(--r);padding:10px;box-shadow:0 2px 10px rgba(40,44,63,.06);position:relative}
+.mapwrap svg{width:100%;height:auto;display:block;max-height:50vh}
+.mapwrap path.isl{fill:#FFF8F3;stroke-dasharray:3 2}
+.mapwrap path{fill:#FFF1E8;stroke:#FF9A66;stroke-width:.8;cursor:pointer;transition:fill .15s}
+.mapwrap path:hover{fill:#FFD6BF}
+.mapwrap path.on{fill:var(--orange);stroke:#fff}
+.mapsel{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;font-size:1.05rem;min-height:30px}
+.mapsel span{color:var(--orange)}
+select.big{width:100%;margin-top:10px;font-size:1rem;padding:14px;border-radius:16px;border:2.5px solid var(--line);background:#fff}
+.mapnote{font-size:.66rem;color:#9a9ca6;margin-top:6px;line-height:1.4}
+
+.cta-wrap{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:6px;position:sticky;bottom:0;padding-bottom:4px;background:linear-gradient(180deg,rgba(255,246,240,0),var(--cream) 30%);z-index:2}
+.navrow{display:flex;gap:10px}
+.cta{flex:1;border:0;border-radius:18px;padding:17px 18px;font-size:1.1rem;font-weight:800;background:linear-gradient(135deg,var(--orange2),var(--orange));color:#fff;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,opacity .2s}
+.cta:active{transform:scale(.98)}
+.cta:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
+.cta.sec{flex:0 0 auto;background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(40,44,63,.08);padding:17px 20px}
+.ghost{border:0;background:none;color:var(--grey);font-weight:700;font-size:.9rem;padding:8px;cursor:pointer}
+
+.hero-ic{display:flex;gap:9px;margin:10px 0 4px}
+.hero-ic .bubble{width:62px;height:62px;border-radius:20px;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow);animation:bob 3s ease-in-out infinite}
+.hero-ic .bubble:nth-child(2){animation-delay:.3s}.hero-ic .bubble:nth-child(3){animation-delay:.6s}.hero-ic .bubble:nth-child(4){animation-delay:.9s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.perks{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:6px 0 14px}
+@media (min-width:520px){.perks{grid-template-columns:repeat(4,1fr)}}
+.perk{background:#fff;border-radius:16px;padding:12px 8px;text-align:center;font-size:.8rem;color:var(--grey);box-shadow:0 2px 10px rgba(40,44,63,.05)}
+.perk b{display:block;font-size:1.2rem;color:var(--ink)}
+.perk.hot{background:linear-gradient(135deg,#FFF1E8,#FFE3D3)}
+.perk.hot b{color:var(--orange)}
+.disclaimer{font-size:.78rem;color:var(--grey);background:rgba(255,255,255,.75);border:1.5px dashed var(--line);border-radius:14px;padding:11px 13px;line-height:1.45;margin:0}
+
+.deck{position:relative;flex:1;min-height:470px;margin-top:4px}
+.card{position:absolute;inset:0;background:#fff;border-radius:28px;box-shadow:0 16px 40px rgba(40,44,63,.12);display:flex;flex-direction:column;padding:18px 16px 14px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.card.behind{transform:scale(.95) translateY(14px);opacity:.55;pointer-events:none;filter:saturate(.6)}
+.card .time{align-self:flex-start;font-weight:800;font-size:.85rem;background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px;display:flex;align-items:center;gap:6px}
+.card .scn{font-size:clamp(1.35rem,5.6vw,1.65rem);font-weight:700;line-height:1.22;margin:14px 2px 6px;letter-spacing:-.3px}
+.card .scn-ic{flex:1;display:flex;align-items:center;justify-content:center;min-height:90px}
+.card .scn-ic span.bg{width:124px;height:124px;border-radius:38px;background:var(--peach);display:grid;place-items:center;animation:bob 3s ease-in-out infinite}
+.card.nudge{animation:nudge 1.6s ease-in-out .6s 2}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-26px) rotate(-3deg)}75%{transform:translateX(26px) rotate(3deg)}}
+@media (prefers-reduced-motion: reduce){.card.nudge,.card .scn-ic span.bg,.hero-ic .bubble{animation:none}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.opt{border:2.5px solid var(--line);border-radius:20px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;font-size:1rem;font-weight:700;line-height:1.2;background:#fff;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.opt small{font-weight:500;color:var(--grey);font-size:.82rem;line-height:1.25}
+.opt .dir{font-size:.75rem;font-weight:800;color:var(--orange);letter-spacing:.5px}
+.opt.hot,.opt.was{border-color:var(--orange);background:#FFF1E8}
+.opt.hot{transform:scale(1.04)}
+.opt s{color:var(--grey);font-weight:500}
+.stamp{position:absolute;top:22px;font-weight:800;font-size:1.25rem;padding:6px 12px;border:3px solid var(--orange);color:var(--orange);border-radius:12px;opacity:0;transition:opacity .1s;pointer-events:none}
+.stamp.l{left:18px;transform:rotate(-12deg)}.stamp.r{right:18px;transform:rotate(12deg)}
+.swipe-meta{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--grey);margin:12px 4px 0;font-weight:700;gap:10px}
+.keep{border:0;background:var(--ink);color:#fff;font-weight:800;font-size:.85rem;border-radius:999px;padding:10px 14px;cursor:pointer}
+.dots{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.done{background:var(--orange)}
+
+.prize{background:linear-gradient(140deg,#FF5200,#FC8019);color:#fff;border-radius:26px;padding:20px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;min-height:140px}
+.prize h2{color:#fff;font-size:clamp(1.7rem,7vw,2.1rem);margin-top:8px}
+.prize p{margin:4px 90px 0 0;opacity:.95}
+.prize .gift{position:absolute;right:-4px;bottom:-8px;background:#fff;border-radius:28px;padding:10px;transform:rotate(-10deg)}
+.phone{display:flex;align-items:center;gap:8px;margin-top:16px}
+.phone .cc{background:#fff;border:2.5px solid var(--line);border-radius:var(--r);padding:15px 12px;font-weight:700;font-size:1.05rem}
+.phone input{flex:1;letter-spacing:1px;min-width:0}
+label.consent{display:flex;gap:10px;align-items:flex-start;font-size:.85rem;color:var(--grey);margin-top:12px;cursor:pointer}
+label.consent input{width:22px;height:22px;accent-color:var(--orange);flex:none;margin-top:1px}
+.err{color:var(--red);font-size:.85rem;font-weight:600;min-height:1.2em;margin-top:6px}
+.rules{font-size:.75rem;color:var(--grey);margin-top:4px;line-height:1.45}
+
+.persona{background:linear-gradient(160deg,#fff 0%,#FFF1E8 100%);border-radius:28px;padding:22px 18px;text-align:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.persona .big{width:118px;height:118px;margin:6px auto 8px;border-radius:34px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 24px rgba(255,82,0,.18)}
+.persona h2{font-size:clamp(1.6rem,7vw,2rem);margin:6px 0}
+.persona p{color:var(--grey);margin:6px 0 12px}
+.bars{text-align:left;margin-top:8px}
+.bar{display:flex;align-items:center;gap:8px;font-size:.85rem;margin:7px 0;color:var(--grey);font-weight:600}
+.bar span{width:96px;flex:none}
+.bar div{flex:1;height:9px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar div i{display:block;height:100%;background:linear-gradient(90deg,var(--orange2),var(--orange));border-radius:9px}
+.status{font-size:.88rem;color:var(--grey);text-align:center;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px}
+.status.ok{color:var(--green)}
+.confetti{position:fixed;top:-60px;z-index:5;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+
+footer.credit{position:relative;z-index:1;text-align:center;font-size:.62rem;color:#9a9ca6;padding:6px 16px 14px;line-height:1.55}
+footer.credit a{color:#9a9ca6}
+</style>
+</head>
+<body>
+<div id="testbar" hidden></div>
+<div id="floaters" aria-hidden="true"></div>
+
+<div id="app">
+  <header class="top">
+    <div class="brand"><span id="brandIc"></span>Campus <b>Cravings</b></div>
+    <button class="hbtn" id="soundBtn" aria-label="Toggle sound"></button>
+    <button class="hbtn" id="backBtn" hidden aria-label="Previous question">← Back</button>
+  </header>
+  <div class="tracker" id="tracker" hidden>
+    <div class="stages" id="stages"></div>
+    <div class="stage-row"><span id="stageName"></span><span id="stageCount"></span></div>
+  </div>
+  <div class="campus-note" id="campusNote" hidden></div>
+  <main id="main" aria-live="polite"></main>
+</div>
+
+<footer class="credit">
+  Student project by IIM Lucknow PGP students for Swiggy's Food for Thought 2.0 case competition. Not run by or affiliated with Swiggy.<br>
+  Icons by Snehal Patil · <a href="https://www.snehalpatil.in/swiggy-icons.html" target="_blank" rel="noopener">snehalpatil.in/swiggy-icons</a> ·
+  Sounds: <a href="https://github.com/romainsimon/uisfx" target="_blank" rel="noopener">UI SFX</a> (CC0) ·
+  Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>
+</footer>
+
+<script src="india-map.js"></script>
+<script>
+/* ===================== CONFIG ===================== */
+const CONFIG = {
+  // Paste your Google Apps Script web-app URL here (see README.md)
+  ENDPOINT: "https://script.google.com/macros/s/AKfycbyEjojhsqcbkGM4TmYk7pMWIMzNhALUSTkT7FwfcI0Nh72Cr2ZDRwxzS9e-doGSticFaA/exec",
+  SURVEY_VERSION: "v2-2026-12-19",
+  SHARE_URL: location.origin + location.pathname,
+  PRIZE: "₹1,000",
+  VOICE_MAX_SEC: 60
+};
+const params = new URLSearchParams(location.search);
+const TEST = params.get('test') === '1';
+
+/* ===================== ICONS =====================
+ Sprite: 6 cols x 7 rows (index = row*6 + col)
+ 0 bolt 1 plate 2 tiffin 3 megaphone 4 pin-burst 5 discount
+ 6 heart 7 tea 8 canteen 9 rider 10 cool-face 11 store-heart
+ 12 stopwatch 13 badge 14 new-shop 15 trophy 16 cake 17 fries
+ 18 noodles 19 green-bag 20 shield 21 biryani 22 combo 23 pizza
+ 24 healthy 25 pocket 26 growth 27 muscle 28 route 29 gift
+ 30 thumbs 31 cup 32 scooter 33 crown 34 basket 35 flame
+ 36 thali 37 balloon 38 candy 39 star-store 40 tree 41 lantern */
+function ic(i, s = 44) {
+  const r = Math.floor(i / 6), c = i % 6;
+  return `<span class="ic" style="width:${s}px;height:${s}px;background-size:${s*6}px ${s*7}px;background-position:${-c*s}px ${-r*s}px"></span>`;
+}
+
+/* ===================== SOUND ===================== */
+const SND = (() => {
+  const names = ['select','deselect','forward','back','swipe','progress-step','level-up','achievement','coupon','toggle-on','toggle-off','error'];
+  const vol = {select:.5, deselect:.4, forward:.45, back:.4, swipe:.55, 'progress-step':.5, 'level-up':.55, achievement:.7, coupon:.65, 'toggle-on':.6, 'toggle-off':.6, error:.5};
+  let on = true; try { on = localStorage.getItem('cc_sound') !== 'off'; } catch(e){}
+  let ctx = null, loaded = false; const buf = {}; const els = {};
+  const AC = window.AudioContext || window.webkitAudioContext;
+  function load() {
+    if (loaded) return; loaded = true;
+    names.forEach(n => {
+      if (!ctx) { els[n] = new Audio(`sounds/${n}.mp3`); return; }
+      fetch(`sounds/${n}.mp3`).then(r => r.arrayBuffer())
+        .then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
+        .then(b => { buf[n] = b; })
+        .catch(() => { els[n] = new Audio(`sounds/${n}.mp3`); });
+    });
+  }
+  function unlock() {
+    if (!ctx && AC) { try { ctx = new AC(); } catch(e) { ctx = null; } }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    load();
+  }
+  ['pointerdown','keydown','touchstart'].forEach(ev => window.addEventListener(ev, unlock, {passive:true}));
+  function play(n) {
+    if (!on) return;
+    try {
+      if (ctx && buf[n]) {
+        const s = ctx.createBufferSource(), g = ctx.createGain();
+        g.gain.value = vol[n] ?? .5; s.buffer = buf[n]; s.connect(g); g.connect(ctx.destination); s.start();
+      } else if (els[n]) { const a = els[n].cloneNode(); a.volume = vol[n] ?? .5; a.play().catch(()=>{}); }
+    } catch(e){}
+  }
+  return {
+    play, get on(){ return on; },
+    toggle(){ on = !on; try { localStorage.setItem('cc_sound', on ? 'on' : 'off'); } catch(e){} if (on) play('toggle-on'); return on; }
+  };
+})();
+const sfx = n => SND.play(n);
+function drawSoundBtn() {
+  document.getElementById('soundBtn').innerHTML = SND.on
+    ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span class="lbl">Sound on</span>`
+    : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg><span class="lbl">Muted</span>`;
+}
+document.getElementById('soundBtn').onclick = () => { SND.toggle(); drawSoundBtn(); };
+drawSoundBtn();
+
+/* ===================== FLOATING BACKGROUND ===================== */
+(function floaters(){
+  const box = document.getElementById('floaters');
+  const pool = [21,23,17,18,32,36,41,16,7,1,35,5,29,22,34,37,0,6,31,38];
+  const n = window.innerWidth < 600 ? 14 : 22;
+  let html = '<div class="blob" style="width:260px;height:260px;background:#FFD2B8;left:-80px;top:8%"></div><div class="blob" style="width:300px;height:300px;background:#FFE7C7;right:-110px;top:55%"></div>';
+  for (let k = 0; k < n; k++) {
+    const i = pool[k % pool.length], s = 30 + Math.round(Math.random()*34);
+    const left = Math.round(Math.random()*92), dur = 22 + Math.random()*22, delay = -Math.random()*dur;
+    html += `<div class="f" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s">${ic(i,s)}</div>`;
+  }
+  box.innerHTML = html;
+})();
+document.getElementById('brandIc').innerHTML = ic(21, 28);
+
+/* ===================== CONTENT ===================== */
+const STAGES = [
+  {n:"Order placed", ic:1}, {n:"Cooking", ic:35}, {n:"Swipe Showdown", ic:0}, {n:"Night & seasons", ic:41},
+  {n:"Seal check", ic:20}, {n:"Squad", ic:37}, {n:"Last bite", ic:30}
+];
+const away = a => !!a.q_where && a.q_where !== 'campus';
+const T = (campus, home) => a => away(a) ? home : campus;   // wording that adapts if the student is away from campus
+
+// trait keys: speed, value, squad, explorer, planner, comfort
+const SWIPES = [
+  {id:"s01", t:"8:45 AM", ic:12, q:"Class at 9. Stomach growling.",
+    L:{k:"skip_breakfast", ic:30, a:"Skip breakfast", b:"Survive till lunch", tr:"speed"},
+    R:{k:"campus_store", ic:8, a:"Campus store run", b:"Grab something on the way", tr:"comfort"}},
+  {id:"s02", t:"1:15 PM", ic:36, q:"The mess has the same sabzi for the 3rd day running.",
+    L:{k:"mess_anyway", ic:36, a:"Eat at the mess anyway", b:"Already paid for it", tr:"value"},
+    R:{k:"order_outside", ic:32, a:"Order something", b:"₹300 all-in · ~45 min", tr:"explorer"}},
+  {id:"s03", t:"4:30 PM", ic:31, q:"Between classes and properly hungry.",
+    L:{k:"qc_snack", ic:34, a:"Snacks on Blinkit / Instamart", b:"₹90 · 10 min", tr:"speed"},
+    R:{k:"real_meal", ic:21, a:"A real meal on a food app", b:"₹260 · ~45 min", tr:"comfort"}},
+  {id:"s04", t:"9:00 PM", ic:21, q:"Biryani craving hits. Two ways to get it.",
+    L:{k:"on_demand", ic:35, a:"Order now", b:"₹520 all-in · ~45 min, could be 60", tr:"speed"},
+    R:{k:"campus_slot", ic:28, a:"Join the 10:30 PM campus drop", b:"₹420 all-in · arrives 10:30 sharp", tr:"planner"}},
+  {id:"s05", t:"9:05 PM", ic:0, q:"Same biryani. Pick your trade-off.",
+    L:{k:"fast_pricey", ic:0, a:"25 minutes", b:"₹600 total", tr:"speed"},
+    R:{k:"slow_cheap", ic:25, a:"50 minutes", b:"₹450 total", tr:"value"}},
+  {id:"s06", t:"9:30 PM", ic:11, q:"Choose the restaurant.",
+    L:{k:"near_ok", ic:11, a:"Decent place, 3 km", b:"Pretty good · 25 min", tr:"speed"},
+    R:{k:"far_legend", ic:13, a:"The legendary one, 12 km", b:"Everyone raves · 55 min", tr:"explorer"}},
+  {id:"s07", t:"10:00 PM", ic:10, attn:true, q:"Quick check: swipe LEFT to show you're still reading.",
+    L:{k:"attn_pass", ic:30, a:"I'm reading", b:"Swipe this way", tr:null},
+    R:{k:"attn_fail", ic:10, a:"Not this one", b:"", tr:null}},
+  {id:"s08", t:"10:10 PM", ic:5, q:"Two deals on the same dish. Which looks better?",
+    L:{k:"flat50", ic:5, a:"<s>₹400</s> ₹199", b:"Flat 50% off · coupons don't apply", tr:"value"},
+    R:{k:"coupon", ic:29, a:"₹349", b:"+ apply a ₹150 coupon", tr:"value"}},
+  {id:"s09", t:"10:20 PM", ic:25, q:"Time to pay. Same price either way.",
+    L:{k:"pay_upi", ic:0, a:"Pay now on UPI", b:"Done in a tap", tr:"speed"},
+    R:{k:"mess_bill", ic:41, a:"Add to my mess bill", b:"Pay at month-end", tr:"planner"}},
+  {id:"s10", t:"10:25 PM", ic:9, q:"Where should the rider drop it?",
+    L:{k:"gate_free", ic:28, a:"Hostel gate", b:"Free · 2-min walk", tr:"value"},
+    R:{k:"door_paid", ic:9, a:"Your room door", b:"+₹15", tr:"comfort"}},
+  {id:"s11", t:"10:40 PM", ic:22, q:"A friend pings: \u201cordering too? let\u2019s combine.\u201d",
+    L:{k:"solo_now", ic:30, a:"Order solo, right now", b:"No waiting on anyone", tr:"speed"},
+    R:{k:"wait_pool", ic:22, a:"Wait 15 min for 2 friends", b:"Everyone saves ₹60", tr:"squad"}},
+  {id:"s12", t:"11:30 PM", ic:41, q:"Night canteen app. The same rolls as always.",
+    L:{k:"canteen_roll", ic:41, a:"The usual roll", b:"₹90 · ~25 min", tr:"value"},
+    R:{k:"guest_dish", ic:39, a:"A city restaurant's dish, on the canteen app", b:"₹200 · next drop 12:00", tr:"explorer"}},
+  {id:"s13", t:"January · 11:45 PM", ic:40, q:"It's 6\u00b0C outside and you're hungry.",
+    L:{k:"walk_cold", ic:41, a:"Walk 10 min to the night canteen", b:"₹90 · hoodie on", tr:"value"},
+    R:{k:"order_warm", ic:32, a:"Order to the room", b:"₹250 · ~45 min", tr:"comfort"}},
+  {id:"s14", t:"Saturday", ic:37, q:"Dinner plan for 10 friends in the city.",
+    L:{k:"split_gpay", ic:31, a:"Pay at the counter", b:"Split on GPay later", tr:"squad"},
+    R:{k:"dineout", ic:1, a:"Book on Swiggy Dineout", b:"Pay in-app for the offer", tr:"planner"}},
+  {id:"s15", t:"Sunday", ic:7, q:"Lazy afternoon, nothing planned.",
+    L:{k:"stay_in", ic:33, a:"Stay in, order to the room", b:"Peak comfort", tr:"comfort"},
+    R:{k:"cafe_out", ic:7, a:"Caf\u00e9 in the city with friends", b:"Worth the auto ride", tr:"squad"}},
+];
+
+const S = [
+  {type:"intro"},
+
+  // ---- Stage 0: Order placed
+  {id:"q_where", stage:0, type:"chips", title:"First things first: where are you right now?", opts:[
+    {k:"campus", a:"On campus at IIM Lucknow", ic:8},
+    {k:"home", a:"At home (term break)", ic:11},
+    {k:"elsewhere", a:"Somewhere else (internship, travel…)", ic:28}]},
+  {type:"note", stage:0, show:a=>away(a)},
+  {id:"q_yesterday", stage:0, type:"tiles", multi:true,
+    title:T("Yesterday, where did your food come from?","On a normal day on campus, where does your food come from?"),
+    sub:"Pick everything that applies.", opts:[
+    {k:"mess",ic:36,a:"Mess"},{k:"night_canteen",ic:41,a:"Night canteen"},
+    {k:"campus_store",ic:8,a:"Campus caf\u00e9 / store"},{k:"delivery_app",ic:32,a:"Swiggy / Zomato"},
+    {k:"quick_commerce",ic:34,a:"Blinkit / Instamart / Zepto"},{k:"ate_out",ic:1,a:"Ate out in the city"},
+    {k:"home_food",ic:2,a:"Food from home"},{k:"skipped_meal",ic:12,a:"Skipped a meal"}]},
+  {id:"q_orders_7d", stage:0, type:"chips", row:true,
+    title:T("Food delivery orders in the last 7 days?","Food delivery orders in a normal week on campus?"),
+    sub:"Swiggy, Zomato or any other app. Your best count.", opts:["0","1","2","3\u20134","5\u20137","8+"]},
+  {id:"q_last_time", stage:0, type:"chips", title:"Think of your most recent delivery order on campus. When did you place it?",
+    opts:[{k:"before_noon",a:"Before noon",ic:7},{k:"12_4pm",a:"12 \u2013 4 PM",ic:1},{k:"4_8pm",a:"4 \u2013 8 PM",ic:31},{k:"8_11pm",a:"8 \u2013 11 PM",ic:21},{k:"after_11pm",a:"After 11 PM",ic:41},{k:"never",a:"I haven't ordered on campus",ic:10}]},
+  {id:"q_last_for", stage:0, type:"chips", show:a=>a.q_last_time!=="never", title:"Who was that order for?",
+    opts:[{k:"solo",a:"Just me",ic:10},{k:"two",a:"Me + 1 friend",ic:9},{k:"group3",a:"3 or more of us",ic:37}]},
+  {id:"q_last_dish", stage:0, type:"tiles", show:a=>a.q_last_time!=="never", title:"What did you order?", opts:[
+    {k:"biryani",ic:21,a:"Biryani"},{k:"pizza",ic:23,a:"Pizza"},{k:"burger_fries",ic:17,a:"Burger / fries"},{k:"chinese",ic:18,a:"Chinese / noodles"},
+    {k:"regional",ic:36,a:"Regional / home-style"},{k:"rolls_snacks",ic:22,a:"Rolls / snacks"},{k:"dessert",ic:16,a:"Dessert / caf\u00e9"},{k:"healthy",ic:24,a:"Healthy / protein"}]},
+  {id:"q_last_wait", stage:0, type:"chips", row:true, show:a=>a.q_last_time!=="never", title:"Roughly how long did it take to arrive?",
+    opts:["< 20 min","20\u201335 min","35\u201350 min","50+ min","Don't remember"]},
+  {id:"q_last_drop", stage:0, type:"chips", show:a=>a.q_last_time!=="never", title:"Where did you collect it?",
+    opts:[{k:"room",a:"At my room",ic:11},{k:"hostel_gate",a:"Hostel gate / lobby",ic:8},{k:"main_gate",a:"Main campus gate",ic:28},{k:"other",a:"Somewhere else",ic:4}]},
+
+  // ---- Stage 1: Cooking
+  {id:"q_cart_drop", stage:1, type:"chips",
+    title:T("Last month, how often did you fill a cart and then NOT order?","In your last month on campus, how often did you fill a cart and then NOT order?"),
+    sub:"Cart drama is real. No judgement.", opts:["Never","Once","2\u20134 times","5+ times"]},
+  {id:"q_cart_why", stage:1, type:"tiles", multi:true, show:a=>a.q_cart_drop && a.q_cart_drop!=="Never",
+    title:"Think of the last time. What made you drop it?", sub:"Pick all that were true.", opts:[
+    {k:"bill_too_high",ic:25,a:"Final bill with fees felt too high"},{k:"no_coupon",ic:5,a:"No good coupon"},
+    {k:"too_slow",ic:12,a:"Delivery time too long"},{k:"not_serviceable",ic:39,a:"Place closed / not delivering here"},
+    {k:"friends_out",ic:9,a:"Friends backed out"},{k:"went_mess",ic:36,a:"Went to mess / canteen instead"},
+    {k:"qc_instead",ic:34,a:"Got snacks on Blinkit etc. instead"},{k:"changed_mind",ic:10,a:"Just changed my mind"}]},
+  {id:"q_rank", stage:1, type:"rank", title:"What decides whether you order? Tap in order of importance.",
+    sub:"Tap again to undo.", opts:[
+    {k:"taste",ic:6,a:"Taste"},{k:"price",ic:25,a:"Final price"},{k:"wait",ic:12,a:"Waiting time"},{k:"hygiene",ic:20,a:"Packaging & hygiene"},{k:"offers",ic:5,a:"Offers & coupons"}]},
+  {id:"q_open_didnt_order", stage:1, type:"text", optional:true, title:"Tell us about the last time you really wanted food on campus but didn't order it.",
+    sub:"What happened instead? Type it or record a voice note.", ph:"e.g. It was 1 AM, the only place open was 50 min away, so I…"},
+
+  // ---- Stage 2: swipe
+  {type:"swipeIntro", stage:2},
+  {type:"swipe", stage:2},
+
+  // ---- Stage 3: Night & seasons
+  {id:"q_canteen_freq", stage:3, type:"chips", title:"How often do you order from the night canteen?",
+    opts:[{k:"never",a:"Never",ic:10},{k:"weekly_less",a:"Once a week or less",ic:41},{k:"2_3_week",a:"2\u20133 times a week",ic:41},{k:"daily",a:"Almost every night",ic:15}]},
+  {id:"q_menu_fatigue", stage:3, type:"chips", row:true, title:"After how many days in a row does the same mess or canteen food start feeling boring?",
+    opts:["1 day","2\u20133 days","4\u20136 days","A week+","Never"]},
+  {id:"q_season_peak", stage:3, type:"tiles", title:"When in the year do you order food delivery the most?", opts:[
+    {k:"winter",ic:40,a:"Winter (Nov \u2013 Feb)"},{k:"summer",ic:31,a:"Summer (Mar \u2013 Jun)"},{k:"monsoon",ic:7,a:"Monsoon (Jul \u2013 Sep)"},
+    {k:"exams",ic:12,a:"Exam & deadline weeks"},{k:"fests",ic:37,a:"Fest & event season"},{k:"no_difference",ic:10,a:"No real difference"}]},
+  {id:"q_season_why", stage:3, type:"tiles", multi:true, show:a=>a.q_season_peak && a.q_season_peak!=="no_difference",
+    title:"What makes you order more in that season?", sub:"Pick all that apply.", opts:[
+    {k:"cold_walk",ic:40,a:"Too cold to walk to the mess"},{k:"heat",ic:35,a:"Too hot to step out"},{k:"rain",ic:7,a:"Rain makes going out a pain"},
+    {k:"crave_hot",ic:31,a:"Craving hot / comfort food"},{k:"late_nights",ic:41,a:"More late nights & deadlines"},{k:"mess_menu",ic:36,a:"Mess menu gets worse"},
+    {k:"events",ic:37,a:"More parties & events"},{k:"other",ic:4,a:"Something else"}]},
+  {id:"q_winter_vs", stage:3, type:"chips", title:"Compared with the rest of the year, in winter you order delivery…",
+    opts:[{k:"much_more",a:"Much more",ic:35},{k:"bit_more",a:"A bit more",ic:26},{k:"same",a:"About the same",ic:10},{k:"less",a:"Less",ic:25}]},
+  {id:"q_open_home_dish", stage:3, type:"text", optional:true, title:"Which dish from back home do you wish you could get on campus?",
+    sub:"And where do you get something close to it today, if anywhere?", ph:"e.g. Proper dosa. Closest is… / nowhere"},
+
+  // ---- Stage 4: Seal check
+  {id:"q_tamper", stage:4, type:"chips", row:true, title:"Of your last 10 delivery orders, how many arrived with a broken seal or open bag?",
+    opts:["0","1\u20132","3\u20134","5+","Never checked"]},
+  {id:"q_tamper_action", stage:4, type:"tiles", multi:true, show:a=>["1\u20132","3\u20134","5+"].includes(a.q_tamper),
+    title:"The last time it happened, what did you do?", opts:[
+    {k:"nothing",ic:10,a:"Nothing"},{k:"rated_low",ic:13,a:"Rated it low"},{k:"complained",ic:3,a:"Complained in the app"},
+    {k:"stopped_ordering",ic:20,a:"Stopped ordering from there"},{k:"told_friends",ic:9,a:"Told friends"},{k:"switched_app",ic:4,a:"Switched apps"}]},
+  {id:"q_discovery", stage:4, type:"tiles", title:"The last new restaurant you ordered from: how did you find it?", opts:[
+    {k:"friend_senior",ic:9,a:"A friend or senior told me"},{k:"app_scroll",ic:11,a:"Scrolling the app"},
+    {k:"app_offer",ic:5,a:"An offer or banner in the app"},{k:"social",ic:3,a:"Instagram / YouTube"},
+    {k:"maps",ic:28,a:"Google / Maps"},{k:"other",ic:4,a:"Something else"}]},
+
+  // ---- Stage 5: Squad
+  {id:"q_outing_size", stage:5, type:"chips", title:"Last time you ate out in Lucknow, how many of you went?",
+    opts:[{k:"solo",a:"Just me",ic:10},{k:"2_3",a:"2\u20133",ic:9},{k:"4_6",a:"4\u20136",ic:37},{k:"7plus",a:"7 or more",ic:15},{k:"none",a:"Haven't eaten out yet",ic:2}]},
+  {id:"q_outing_picker", stage:5, type:"chips", show:a=>a.q_outing_size && !["none","solo"].includes(a.q_outing_size),
+    title:"Who picked the place?", opts:[{k:"me",a:"I did",ic:33},{k:"planner",a:"The usual planner in our group",ic:3},{k:"vote",a:"We voted / discussed",ic:30},{k:"first_shout",a:"Whoever shouted first",ic:35}]},
+  {id:"q_outing_pay", stage:5, type:"chips", show:a=>a.q_outing_size && a.q_outing_size!=="none",
+    title:"How was the bill paid?", opts:[{k:"one_paid_upi",a:"One paid, others UPI'd back",ic:0},{k:"each_paid",a:"Everyone paid separately",ic:25},{k:"swiggy_dineout",a:"Through Swiggy Dineout",ic:1},{k:"zomato_district",a:"Through Zomato / District",ic:39},{k:"splitwise",a:"Splitwise, settled later",ic:26}]},
+  {id:"q_dineout", stage:5, type:"chips", title:"Have you used Swiggy Dineout?",
+    opts:[{k:"often",a:"Yes, often",ic:30},{k:"once_twice",a:"Once or twice",ic:1},{k:"aware_unused",a:"Know it, never used it",ic:10},{k:"unaware",a:"What's that?",ic:4}]},
+
+  // ---- Stage 6: Last bite
+  {id:"q_programme", stage:6, type:"chips", row:true, title:"Almost done! Your programme?",
+    opts:["PGP","PGP-ABM","PGP-SM","IPM","IPMX","Other"]},
+  {id:"q_year", stage:6, type:"chips", row:true, title:"Which year?", opts:["1st year","2nd year","Other"]},
+  {id:"q_state", stage:6, type:"map", title:"Which state or UT are you from?", sub:"Tap it on the map, or pick from the list."},
+  {id:"q_diet", stage:6, type:"chips", row:true, title:"What do you eat?", opts:["Veg","Eggetarian","Non-veg","Jain / vegan"]},
+  {id:"q_spend", stage:6, type:"chips", title:"Roughly how much do you spend on food delivery in a month on campus?",
+    opts:["Under \u20b9500","\u20b9500 \u2013 1,500","\u20b91,500 \u2013 3,000","\u20b93,000 \u2013 5,000","\u20b95,000+","Prefer not to say"]},
+  {id:"q_open_fix", stage:6, type:"text", optional:true, title:"If you ran Swiggy for students for a week, what's the one thing you'd change on this campus?",
+    sub:"Type it or say it.", ph:"Go wild. Or be very specific."},
+
+  {type:"draw", stage:6},
+  {type:"end"}
+];
+
+const PERSONAS = {
+  speed:   {ic:0,  n:"The 10-Minute Hustler", d:"Hunger waits for no one. You'll trade a few rupees and a fancy menu for food in your hands right now."},
+  value:   {ic:5,  n:"The Coupon Strategist", d:"You read the final bill before the menu. Fees, coupons, combos: you've done the maths."},
+  squad:   {ic:37, n:"The Squad Captain", d:"Food tastes better shared. You'd rather wait for the gang than eat alone in your room."},
+  explorer:{ic:21, n:"The Flavour Explorer", d:"The same sabzi twice? Never. You'll go 12 km for the legendary place."},
+  planner: {ic:28, n:"The Midnight Planner", d:"Slots, schedules, month-end bills. You like knowing exactly when food lands."},
+  comfort: {ic:33, n:"The Room-Service Royal", d:"Why walk to the gate in this cold? Comfort is the whole point."}
+};
+const TRAIT_LABEL = {speed:"Speed",value:"Value",squad:"Squad",explorer:"Variety",planner:"Planning",comfort:"Comfort"};
+
+/* ===================== STATE ===================== */
+const st = {
+  i: 0, hist: [], ans: {}, swipes: {}, swipeMs: {}, swipeIdx: 0, audio: {},
+  sid: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
+  t0: null, submitted: false, maxStage: -1, draw: {entered:false, phone:''}, lastStage: -1
+};
+const $main = document.getElementById('main');
+const $back = document.getElementById('backBtn');
+let navDir = 1;
+
+const titleOf = s => typeof s.title === 'function' ? s.title(st.ans) : s.title;
+function visible(k) { const s = S[k]; return !s.show || s.show(st.ans); }
+function isAnswered(s) {
+  if (!s.id) return true;
+  const v = st.ans[s.id];
+  if (s.type === 'rank') return Array.isArray(v) && v.length === s.opts.length;
+  if (s.type === 'text') return true;
+  return Array.isArray(v) ? v.length > 0 : !!v;
+}
+function go(k, push = true) {
+  if (push) st.hist.push(st.i);
+  st.i = k; render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function next() {
+  let k = st.i + 1;
+  while (k < S.length && !visible(k)) k++;
+  navDir = 1; sfx('forward'); go(k);
+}
+function back() {
+  navDir = -1; sfx('back');
+  if (S[st.i].type === 'swipe' && st.swipeIdx > 0) { st.swipeIdx--; render(); return; }
+  if (st.hist.length) { st.i = st.hist.pop(); if (S[st.i].type === 'swipe') st.swipeIdx = SWIPES.length - 1; render(); }
+}
+$back.onclick = back;
+function jumpToStage(stage) {
+  const k = S.findIndex((s, j) => s.stage === stage && s.type !== 'note' && visible(j));
+  if (k < 0) return;
+  navDir = stage < S[st.i].stage ? -1 : 1; sfx(navDir < 0 ? 'back' : 'forward');
+  if (S[k].type === 'swipe' || S[k].type === 'swipeIntro') st.swipeIdx = 0;
+  go(k);
+}
+
+function updateTracker(stage) {
+  const tr = document.getElementById('tracker');
+  const note = document.getElementById('campusNote');
+  if (stage === undefined) { tr.hidden = true; note.hidden = true; return; }
+  tr.hidden = false;
+  st.maxStage = Math.max(st.maxStage, stage);
+  if (stage !== st.lastStage) { if (st.lastStage >= 0 && stage > st.lastStage) setTimeout(() => sfx('level-up'), 120); st.lastStage = stage; }
+  const box = document.getElementById('stages');
+  const frac = stage / (STAGES.length - 1);
+  box.innerHTML = `<div class="line"><i style="width:${frac*100}%"></i></div>
+    <span class="scooter" style="left:calc(19px + ${frac} * (100% - 38px))">${ic(32,32)}</span>` +
+    STAGES.map((g, k) => `<button class="sdot ${k<=st.maxStage?'reached':''} ${k===stage?'cur':''}" data-k="${k}" ${k<=st.maxStage && k!==stage?'':'disabled'} aria-label="${g.n}${k<=st.maxStage && k!==stage?' (go to this stage)':''}" title="${g.n}">${ic(g.ic,24)}</button>`).join('');
+  box.querySelectorAll('.sdot:not([disabled])').forEach(b => b.onclick = () => jumpToStage(+b.dataset.k));
+  document.getElementById('stageName').innerHTML = `<b>${STAGES[stage].n}</b>`;
+  document.getElementById('stageCount').textContent = `Stage ${stage + 1}/${STAGES.length}` + (st.maxStage > 0 ? ' · tap a circle to revisit' : '');
+  const showNote = away(st.ans) && S[st.i].type !== 'note' && S[st.i].id !== 'q_where' && stage <= 5;
+  note.hidden = !showNote;
+  if (showNote) note.innerHTML = `${ic(8,26)}<span>Answer as if you're on campus right now.</span>`;
+}
+
+/* ===================== RENDER ===================== */
+const RENDERERS = {};
+function render() {
+  const s = S[st.i];
+  $back.hidden = s.type !== 'swipe';
+  updateTracker(s.type === 'intro' || s.type === 'end' ? undefined : s.stage);
+  RENDERERS[s.type](s);
+  if (navDir < 0) { const sc = $main.querySelector('.screen'); if (sc && s.type !== 'swipe') sc.classList.add('back-anim'); }
+  if (TEST) drawTestBar();
+}
+
+function navHTML(s, label = 'Next →') {
+  const ok = isAnswered(s) || TEST;
+  return `<div class="cta-wrap"><div class="navrow">
+      ${st.hist.length ? '<button class="cta sec" id="pv" aria-label="Previous question">←</button>' : ''}
+      <button class="cta" id="nx" ${ok ? '' : 'disabled'}>${label}</button>
+    </div>${s.optional ? '<button class="ghost" id="sk">Skip this one</button>' : ''}</div>`;
+}
+function wireNav(s, onNext) {
+  const nx = document.getElementById('nx'), pv = document.getElementById('pv'), sk = document.getElementById('sk');
+  if (nx) nx.onclick = () => { if (nx.disabled) return; (onNext || next)(); };
+  if (pv) pv.onclick = back;
+  if (sk) sk.onclick = () => { stopRecording(); st.ans[s.id] = ''; delete st.audio[s.id]; next(); };
+}
+function refreshNext(s) { const nx = document.getElementById('nx'); if (nx) nx.disabled = !(isAnswered(s) || TEST); }
+function head(s) {
+  return `<span class="chip-level">${STAGES[s.stage].n}</span><h2>${titleOf(s)}</h2>${s.sub ? `<p class="sub">${s.sub}</p>` : ''}`;
+}
+function norm(o) { return typeof o === 'string' ? {k:o, a:o} : o; }
+
+RENDERERS.intro = () => {
+  $main.innerHTML = `<section class="screen">
+    <div class="hero-ic">${[21,41,32,16].map(i=>`<div class="bubble">${ic(i,42)}</div>`).join('')}</div>
+    <h1>What should Swiggy build for IIML?</h1>
+    <p class="sub">Tell us how you <i>actually</i> eat on campus: the 1 AM cravings, the cart you abandoned, the 45-minute wait. We're turning it into a pitch.</p>
+    <div class="perks">
+      <div class="perk"><b>~6 min</b>quick taps</div>
+      <div class="perk"><b>${SWIPES.length}</b>swipe cards</div>
+      <div class="perk"><b>1</b>food personality</div>
+      <div class="perk hot"><b>${CONFIG.PRIZE}</b>lucky draw</div>
+    </div>
+    <p class="disclaimer">Your answers are anonymous. The lucky draw is optional: if you enter, your mobile number is stored separately from your answers and used only to contact the winner. Run by IIM Lucknow students for Swiggy's Food for Thought 2.0 case competition. <b>Not an official Swiggy survey.</b></p>
+    <div class="cta-wrap"><button class="cta" id="go">Place my order →</button></div>
+  </section>`;
+  document.getElementById('go').onclick = () => { if (!st.t0) st.t0 = Date.now(); next(); };
+};
+
+RENDERERS.note = (s) => {
+  $main.innerHTML = `<section class="screen">
+    <span class="chip-level">${STAGES[s.stage].n}</span>
+    <div class="hero-ic">${[11,28,8].map(i=>`<div class="bubble">${ic(i,42)}</div>`).join('')}</div>
+    <h2>No problem! Picture yourself back on campus.</h2>
+    <p class="sub">For the rest of the survey, answer <b>as if you're at IIM Lucknow right now</b>. Think about your last few weeks there: the mess, the night canteen, the late-night orders.</p>
+    <div class="chips">
+      <div class="chip static">${ic(12,38)}<span>"Yesterday" or "last week" means your last days on campus</span></div>
+      <div class="chip static">${ic(40,38)}<span>We ask about seasons separately, so don't worry if it's a different time of year</span></div>
+    </div>
+    ${navHTML(s, "Got it →")}
+  </section>`;
+  wireNav(s);
+};
+
+RENDERERS.tiles = (s) => {
+  const sel = new Set(s.multi ? (st.ans[s.id] || []) : (st.ans[s.id] ? [st.ans[s.id]] : []));
+  $main.innerHTML = `<section class="screen">${head(s)}
+    <div class="tiles">${s.opts.map(o => `<button class="tile ${sel.has(o.k)?'on':''}" data-k="${o.k}" aria-pressed="${sel.has(o.k)}">${ic(o.ic,54)}<span>${o.a}</span></button>`).join('')}</div>
+    ${navHTML(s)}
+  </section>`;
+  $main.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (s.multi) {
+      const adding = !sel.has(k);
+      adding ? sel.add(k) : sel.delete(k);
+      if (k === 'nothing' && adding) { sel.clear(); sel.add('nothing'); }
+      else if (adding && sel.has('nothing')) sel.delete('nothing');
+      sfx(adding ? 'select' : 'deselect');
+      st.ans[s.id] = [...sel];
+    } else {
+      sel.clear(); sel.add(k); st.ans[s.id] = k; sfx('select');
+    }
+    $main.querySelectorAll('.tile').forEach(t => { const on = sel.has(t.dataset.k); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
+    refreshNext(s);
+  });
+  wireNav(s);
+};
+
+RENDERERS.chips = (s) => {
+  const opts = s.opts.map(norm);
+  $main.innerHTML = `<section class="screen">${head(s)}
+    <div class="chips ${s.row?'row':''}">${opts.map(o => `<button class="chip ${st.ans[s.id]===o.k?'on':''}" data-k="${o.k}" aria-pressed="${st.ans[s.id]===o.k}">${o.ic!==undefined?ic(o.ic,38):''}<span>${o.a}</span></button>`).join('')}</div>
+    ${navHTML(s)}
+  </section>`;
+  $main.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    st.ans[s.id] = b.dataset.k; sfx('select');
+    $main.querySelectorAll('.chip').forEach(t => { t.classList.toggle('on', t === b); t.setAttribute('aria-pressed', t === b); });
+    refreshNext(s);
+  });
+  wireNav(s);
+};
+
+RENDERERS.rank = (s) => {
+  const order = (st.ans[s.id] || []).slice();
+  $main.innerHTML = `<section class="screen">${head(s)}
+    <div class="chips rank">${s.opts.map(o => `<button class="chip" data-k="${o.k}">${ic(o.ic,38)}<span>${o.a}</span><span class="num"></span></button>`).join('')}</div>
+    ${navHTML(s)}
+  </section>`;
+  const paint = () => {
+    $main.querySelectorAll('.rank .chip').forEach(b => {
+      const p = order.indexOf(b.dataset.k);
+      b.classList.toggle('on', p >= 0); b.querySelector('.num').textContent = p >= 0 ? p + 1 : '';
+    });
+    const nx = document.getElementById('nx');
+    if (nx) nx.textContent = order.length === s.opts.length ? 'Next →' : `Tap ${s.opts.length - order.length} more`;
+    refreshNext(s);
+  };
+  $main.querySelectorAll('.rank .chip').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, p = order.indexOf(k);
+    if (p >= 0) { order.splice(p, 1); sfx('deselect'); } else { order.push(k); sfx('select'); }
+    st.ans[s.id] = order.slice(); paint();
+  });
+  wireNav(s); paint();
+};
+
+/* ---- open text + voice note ---- */
+let REC = null;
+function stopRecording() { if (REC && REC.rec.state !== 'inactive') REC.rec.stop(); }
+RENDERERS.text = (s) => {
+  $main.innerHTML = `<section class="screen">${head(s)}
+    <textarea id="ta" maxlength="600" placeholder="${s.ph||''}"></textarea>
+    <div class="count"><span id="cc">0</span>/600</div>
+    <div class="or">or say it</div>
+    <div class="voice" id="voice"></div>
+    ${navHTML(s)}
+  </section>`;
+  const ta = document.getElementById('ta');
+  ta.value = st.ans[s.id] || ''; document.getElementById('cc').textContent = ta.value.length;
+  ta.oninput = () => { st.ans[s.id] = ta.value; document.getElementById('cc').textContent = ta.value.length; };
+  drawVoice(s);
+  wireNav(s, () => { stopRecording(); st.ans[s.id] = ta.value.trim(); next(); });
+  const pv = document.getElementById('pv'); if (pv) pv.onclick = () => { stopRecording(); back(); };
+};
+function fmt(sec) { return `${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}`; }
+function drawVoice(s, err) {
+  const box = document.getElementById('voice'); if (!box) return;
+  const a = st.audio[s.id];
+  const recording = REC && REC.qid === s.id;
+  const mic = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+  const stop = `<svg width="22" height="22" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="#fff"/></svg>`;
+  if (recording) {
+    box.innerHTML = `<div class="vrow"><button class="recbtn on" id="rb" aria-label="Stop recording">${stop}</button>
+      <div class="vtext">Recording… <span id="rt">0:00</span><small>Tap to stop · max ${fmt(CONFIG.VOICE_MAX_SEC)}</small></div></div>`;
+  } else if (a) {
+    box.innerHTML = `<div class="vrow">${ic(30,30)}<div class="vtext">Voice note saved · ${fmt(a.dur)}<small>It's sent with your answers at the end.</small></div></div>
+      <audio controls src="${a.url}"></audio>
+      <div class="vacts"><button id="rr">Re-record</button><button id="rd">Delete</button></div>`;
+  } else {
+    box.innerHTML = `<div class="vrow"><button class="recbtn" id="rb" aria-label="Record a voice note">${mic}</button>
+      <div class="vtext">Rather talk than type?<small>Tap to record a voice note in any language. Max ${fmt(CONFIG.VOICE_MAX_SEC)}.</small></div></div>
+      ${err ? `<div class="verr">${err}</div>` : ''}`;
+  }
+  const rb = document.getElementById('rb');
+  if (rb) rb.onclick = () => recording ? stopRecording() : startRecording(s);
+  const rr = document.getElementById('rr'); if (rr) rr.onclick = () => { URL.revokeObjectURL(a.url); delete st.audio[s.id]; startRecording(s); };
+  const rd = document.getElementById('rd'); if (rd) rd.onclick = () => { URL.revokeObjectURL(a.url); delete st.audio[s.id]; sfx('deselect'); drawVoice(s); };
+}
+async function startRecording(s) {
+  if (REC) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    sfx('error'); return drawVoice(s, "Voice notes don't work in this browser. Please type instead, or open the link in Chrome or Safari.");
+  }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}}); }
+  catch (e) { sfx('error'); return drawVoice(s, "We couldn't use your mic. Allow microphone access in your browser settings, or type instead."); }
+  const mime = ['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  let rec;
+  try { rec = new MediaRecorder(stream, mime ? {mimeType:mime, audioBitsPerSecond:32000} : undefined); }
+  catch (e) { rec = new MediaRecorder(stream); }
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    clearInterval(REC.timer); stream.getTracks().forEach(t => t.stop());
+    const dur = (Date.now() - REC.t0) / 1000; REC = null;
+    const type = rec.mimeType || mime || 'audio/webm';
+    const blob = new Blob(chunks, {type});
+    if (blob.size > 0 && dur >= 1) { st.audio[s.id] = {blob, type, dur: Math.round(dur), url: URL.createObjectURL(blob)}; sfx('toggle-off'); }
+    if (S[st.i].id === s.id) { drawVoice(s); refreshNext(s); }
+  };
+  REC = {rec, stream, t0: Date.now(), qid: s.id, timer: setInterval(() => {
+    if (!REC) return;
+    const el = document.getElementById('rt'); const sec = (Date.now() - REC.t0) / 1000;
+    if (el) el.textContent = fmt(sec);
+    if (sec >= CONFIG.VOICE_MAX_SEC) stopRecording();
+  }, 250)};
+  rec.start(1000); sfx('toggle-on'); drawVoice(s);
+}
+
+/* ---- India map ---- */
+RENDERERS.map = (s) => {
+  const M = window.INDIA_MAP;
+  const names = M ? M.locations.map(l => l.name).sort() : [];
+  const cur = st.ans[s.id] || '';
+  $main.innerHTML = `<section class="screen">${head(s)}
+    <div class="mapsel" id="ms"></div>
+    ${M ? `<div class="mapwrap"><svg viewBox="${M.viewBox}" role="img" aria-label="Map of India with states and union territories">
+      ${M.locations.map(l => `<path d="${l.path}" data-n="${l.name}" class="${l.name===cur?'on':''} ${/Lakshadweep|Andaman/.test(l.name)?'isl':''}"><title>${l.name}</title></path>`).join('')}
+      <g transform="translate(${M.lucknow[0]},${M.lucknow[1]})" pointer-events="none"><circle r="5" fill="#282C3F" stroke="#fff" stroke-width="2"/><text x="8" y="4" font-size="13" font-weight="700" fill="#282C3F" stroke="#fff" stroke-width="3" paint-order="stroke">Lucknow</text></g>
+    </svg></div>` : ''}
+    <select class="big" id="sel" aria-label="State or union territory">
+      <option value="">Or choose from the list…</option>
+      ${names.map(n => `<option value="${n}">${n}</option>`).join('')}
+      <option value="Outside India">Outside India</option>
+    </select>
+    <div class="mapnote">Map for selection only. Boundaries follow the Government of India depiction as closely as the open data allows; not an official map.</div>
+    ${navHTML(s)}
+  </section>`;
+  const paint = (n) => {
+    $main.querySelectorAll('.mapwrap path').forEach(p => p.classList.toggle('on', p.dataset.n === n));
+    document.getElementById('ms').innerHTML = n ? `${ic(28,26)}<span>${n}</span>` : '<span style="color:var(--grey);font-weight:500">Nothing selected yet</span>';
+    document.getElementById('sel').value = n;
+  };
+  const set = (n) => { st.ans[s.id] = n; sfx('select'); paint(n); refreshNext(s); };
+  $main.querySelectorAll('.mapwrap path').forEach(p => p.addEventListener('click', () => set(p.dataset.n)));
+  document.getElementById('sel').onchange = e => set(e.target.value);
+  paint(cur);
+  wireNav(s);
+};
+
+/* ---- swipe game ---- */
+RENDERERS.swipeIntro = (s) => {
+  $main.innerHTML = `<section class="screen">
+    <span class="chip-level">Swipe Showdown</span>
+    <div class="hero-ic">${[0,25,28,9].map(i=>`<div class="bubble">${ic(i,42)}</div>`).join('')}</div>
+    <h2>One day on campus. ${SWIPES.length} quick calls.</h2>
+    <p class="sub">Each card is a real moment, from an 8:45 AM class to a lazy Sunday. Two options, no right answer.</p>
+    <div class="chips">
+      <div class="chip static">${ic(30,38)}<span>Swipe <b>left</b> or <b>right</b>, or just tap an option</span></div>
+      <div class="chip static">${ic(35,38)}<span>Go with your gut. Don't overthink it</span></div>
+      <div class="chip static">${ic(12,38)}<span>Changed your mind? Hit Back to redo a card</span></div>
+    </div>
+    ${navHTML(s, "Let's go →")}
+  </section>`;
+  wireNav(s, () => { st.swipeIdx = 0; next(); });
+};
+function optHTML(o, side, was) {
+  return `<button class="opt ${was?'was':''}" data-side="${side}">
+    <span class="dir">${side==='L'?'← LEFT':'RIGHT →'}</span>${ic(o.ic,46)}<span>${o.a}</span>${o.b?`<small>${o.b}</small>`:''}</button>`;
+}
+function cardHTML(c, behind) {
+  const was = st.swipes[c.id];
+  return `<div class="card ${behind?'behind':''} ${(!behind && c===SWIPES[0] && !was)?'nudge':''}">
+    <span class="time">${ic(c.ic,18)}${c.t}</span>
+    <div class="scn">${c.q}</div>
+    <div class="scn-ic"><span class="bg">${ic(c.ic,100)}</span></div>
+    <div class="opts">${optHTML(c.L,'L',!behind&&was===c.L.k)}${optHTML(c.R,'R',!behind&&was===c.R.k)}</div>
+    ${behind ? '' : '<span class="stamp l">LEFT</span><span class="stamp r">RIGHT</span>'}
+  </div>`;
+}
+RENDERERS.swipe = (s) => {
+  st.swipeIdx = Math.max(0, Math.min(st.swipeIdx, SWIPES.length - 1));
+  const c = SWIPES[st.swipeIdx], nxt = SWIPES[st.swipeIdx + 1];
+  $main.innerHTML = `<section class="screen" style="animation:none">
+    <span class="chip-level">Swipe Showdown</span>
+    <div class="deck">${nxt ? cardHTML(nxt, true) : ''}${cardHTML(c, false)}</div>
+    <div class="swipe-meta"><span>${st.swipeIdx + 1} / ${SWIPES.length}</span>${st.swipes[c.id] ? '<button class="keep" id="keep">Keep my answer →</button>' : `<span class="dots">${SWIPES.map(w=>`<i class="${st.swipes[w.id]?'done':''}"></i>`).join('')}</span>`}</div>
+  </section>`;
+  const card = $main.querySelector('.card:not(.behind)');
+  const optL = card.querySelector('.opt[data-side=L]'), optR = card.querySelector('.opt[data-side=R]');
+  const stL = card.querySelector('.stamp.l'), stR = card.querySelector('.stamp.r');
+  const shown = Date.now();
+  let x0 = null, dx = 0, dragging = false, done = false;
+  const advance = () => {
+    if (st.swipeIdx >= SWIPES.length - 1) { next(); return; }
+    st.swipeIdx++; navDir = 1; render();
+  };
+  const commit = (side) => {
+    if (done) return; done = true;
+    st.swipes[c.id] = c[side].k;
+    st.swipeMs[c.id] = Date.now() - shown;
+    sfx('swipe');
+    if (navigator.vibrate) try { navigator.vibrate(12); } catch(e){}
+    card.style.transition = 'transform .35s ease, opacity .35s ease';
+    card.style.transform = `translateX(${side==='L'?-140:140}%) rotate(${side==='L'?-22:22}deg)`;
+    card.style.opacity = '0';
+    setTimeout(advance, 300);
+  };
+  const paint = () => {
+    card.style.transform = `translateX(${dx}px) rotate(${dx/18}deg)`;
+    const p = Math.min(1, Math.abs(dx) / 110);
+    optL.classList.toggle('hot', dx < -40); optR.classList.toggle('hot', dx > 40);
+    stL.style.opacity = dx < 0 ? p : 0; stR.style.opacity = dx > 0 ? p : 0;
+  };
+  card.addEventListener('pointerdown', e => {
+    if (e.target.closest('.opt')) return;
+    card.classList.remove('nudge'); x0 = e.clientX; dragging = true;
+    try { card.setPointerCapture(e.pointerId); } catch(_){}
+    card.style.transition = 'none';
+  });
+  card.addEventListener('pointermove', e => { if (!dragging) return; dx = e.clientX - x0; paint(); });
+  const end = () => {
+    if (!dragging) return; dragging = false;
+    if (Math.abs(dx) > 100) commit(dx < 0 ? 'L' : 'R');
+    else { card.style.transition = 'transform .25s ease'; dx = 0; paint(); }
+  };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+  optL.onclick = () => commit('L'); optR.onclick = () => commit('R');
+  const keep = document.getElementById('keep'); if (keep) keep.onclick = () => { if (done) return; done = true; sfx('forward'); advance(); };
+  document.onkeydown = e => {
+    if (S[st.i].type !== 'swipe' || done) return;
+    if (e.key === 'ArrowLeft') commit('L');
+    if (e.key === 'ArrowRight') commit('R');
+  };
+};
+
+/* ---- lucky draw ---- */
+function cleanPhone(v) { let d = (v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; }
+RENDERERS.draw = () => {
+  $main.innerHTML = `<section class="screen">
+    <span class="chip-level">Bonus round</span>
+    <div class="prize">
+      <h2>Win ${CONFIG.PRIZE}</h2>
+      <p>Enter the lucky draw with your mobile number. Totally optional.</p>
+      <span class="gift">${ic(29,64)}</span>
+    </div>
+    <div class="phone"><span class="cc">+91</span>
+      <input class="txt" id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="10-digit mobile number" value="${st.draw.phone}" aria-label="Mobile number">
+    </div>
+    <label class="consent"><input type="checkbox" id="ok" ${st.draw.entered?'checked':''}>
+      <span>Contact me on this number only about the lucky draw. Keep it separate from my survey answers.</span></label>
+    <div class="err" id="er" role="alert"></div>
+    <div class="rules">One entry per person. The winner is picked at random after the survey closes and contacted on this number. Numbers are deleted once the prize is paid.</div>
+    <div class="cta-wrap"><div class="navrow">
+      <button class="cta sec" id="pv" aria-label="Previous question">←</button>
+      <button class="cta" id="enter">Enter & finish →</button></div>
+      <button class="ghost" id="skip">No thanks, just finish</button>
+    </div>
+  </section>`;
+  const ph = document.getElementById('ph'), ok = document.getElementById('ok'), er = document.getElementById('er');
+  document.getElementById('pv').onclick = back;
+  ok.onchange = () => sfx(ok.checked ? 'select' : 'deselect');
+  document.getElementById('enter').onclick = () => {
+    const d = cleanPhone(ph.value);
+    if (!/^[6-9]\d{9}$/.test(d)) { er.textContent = 'Please enter a valid 10-digit Indian mobile number.'; sfx('error'); ph.focus(); return; }
+    if (!ok.checked) { er.textContent = 'Tick the box so we can contact you if you win.'; sfx('error'); return; }
+    st.draw = {entered:true, phone:d}; sfx('coupon'); next();
+  };
+  document.getElementById('skip').onclick = () => { st.draw = {entered:false, phone:''}; next(); };
+};
+
+/* ===================== RESULTS & SENDING ===================== */
+function computePersona() {
+  const score = {speed:0, value:0, squad:0, explorer:0, planner:0, comfort:0};
+  SWIPES.forEach(c => {
+    const k = st.swipes[c.id]; if (!k) return;
+    const o = c.L.k === k ? c.L : c.R; if (o.tr) score[o.tr]++;
+  });
+  if (st.ans.q_last_for === 'group3') score.squad += 1;
+  if ((st.ans.q_cart_why || []).some(x => ['bill_too_high','no_coupon'].includes(x))) score.value += 1;
+  if (st.ans.q_last_time === 'after_11pm') score.planner += .5;
+  const top = Object.entries(score).sort((a, b) => b[1] - a[1])[0][0];
+  return {top, score};
+}
+function extOf(type) { return type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm'; }
+function buildPayload(p) {
+  const out = {
+    type: 'response', test: TEST ? 1 : 0,
+    ts_client: new Date().toISOString(), session_id: st.sid, version: CONFIG.SURVEY_VERSION,
+    src: params.get('src') || '', duration_sec: st.t0 ? Math.round((Date.now() - st.t0) / 1000) : '',
+    attention_pass: st.swipes.s07 === 'attn_pass' ? 1 : 0, persona: p.top,
+    entered_draw: st.draw.entered ? 1 : 0,
+    mobile: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 1 : 0,
+    screen: `${screen.width}x${screen.height}`, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+  };
+  S.forEach(s => {
+    if (!s.id) return;
+    const v = st.ans[s.id]; out[s.id] = Array.isArray(v) ? v.join('|') : (v ?? '');
+    if (s.type === 'text') out[s.id + '_voice'] = st.audio[s.id] ? `${st.sid}_${s.id}.${extOf(st.audio[s.id].type)}` : '';
+  });
+  SWIPES.forEach(c => { out['sw_' + c.id] = st.swipes[c.id] || ''; out['swms_' + c.id] = st.swipeMs[c.id] ?? ''; });
+  Object.entries(p.score).forEach(([k, v]) => out['trait_' + k] = v);
+  return out;
+}
+
+const QKEY = 'cc_queue_v2';
+async function post(obj) {
+  if (!CONFIG.ENDPOINT) { console.warn('[Campus Cravings] No ENDPOINT set. Payload:', obj.type, obj); return false; }
+  try {
+    await fetch(CONFIG.ENDPOINT, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(obj)});
+    return true;
+  } catch (e) { return false; }
+}
+async function flushQueue(extra) {
+  let q = []; try { q = JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch(e){}
+  if (extra) q.push(...extra);
+  const left = [];
+  for (const item of q) { if (!(await post(item))) left.push(item); }
+  try { localStorage.setItem(QKEY, JSON.stringify(left)); } catch(e){}
+  return left.length === 0;
+}
+window.addEventListener('load', () => { if (CONFIG.ENDPOINT) flushQueue(); });
+function blobToB64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); }); }
+async function sendVoiceNotes() {
+  const jobs = Object.entries(st.audio).map(async ([qid, a]) => {
+    const data = await blobToB64(a.blob);
+    const obj = {type:'audio', test: TEST ? 1 : 0, session_id: st.sid, qid, mime: a.type, duration_sec: a.dur,
+      filename: `${st.sid}_${qid}.${extOf(a.type)}`, data};
+    for (let t = 0; t < 3; t++) { if (await post(obj)) return true; await new Promise(r => setTimeout(r, 1500 * (t + 1))); }
+    return false;   // voice notes are too large to keep on the phone, so they are retried 3 times only
+  });
+  const res = await Promise.all(jobs); return res.every(Boolean);
+}
+
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const pool = [21,23,16,17,38,29,37,6,35,1];
+  for (let k = 0; k < 26; k++) {
+    const d = document.createElement('div');
+    d.className = 'confetti';
+    d.style.left = Math.random() * 100 + 'vw';
+    d.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+    d.style.animationDelay = (Math.random() * .6) + 's';
+    d.innerHTML = ic(pool[k % pool.length], 26 + Math.round(Math.random() * 18));
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 5200);
+  }
+}
+
+RENDERERS.end = () => {
+  const p = computePersona(), P = PERSONAS[p.top];
+  const max = Math.max(1, ...Object.values(p.score));
+  $main.innerHTML = `<section class="screen">
+    <span class="chip-level" style="background:#E3F6EE;color:var(--green)">Order delivered</span>
+    <div class="persona">
+      <div style="font-size:.85rem;color:var(--grey);font-weight:600">Your food personality</div>
+      <div class="big">${ic(P.ic,84)}</div>
+      <h2>${P.n}</h2>
+      <p>${P.d}</p>
+      <div class="bars">${Object.entries(p.score).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span>${TRAIT_LABEL[k]}</span><div><i style="width:${Math.round(v/max*100)}%"></i></div></div>`).join('')}</div>
+    </div>
+    ${st.draw.entered ? `<div class="status ok">${ic(29,24)} You're in the ${CONFIG.PRIZE} lucky draw. Good luck!</div>` : ''}
+    <div class="status" id="status">Sending your answers…</div>
+    <div class="cta-wrap">
+      <button class="cta" id="share">Share with your section →</button>
+      <button class="ghost" id="close">Thanks! You can close this tab.</button>
+    </div>
+  </section>`;
+  sfx('achievement'); confetti();
+  const shareText = `I'm "${P.n}" on Campus Cravings. Find your food personality in 6 min, plus a ${CONFIG.PRIZE} lucky draw (IIML students only): ${CONFIG.SHARE_URL}${params.get('src') ? '?src=' + encodeURIComponent(params.get('src')) : ''}`;
+  document.getElementById('share').onclick = async () => {
+    sfx('select');
+    if (navigator.share) { try { await navigator.share({text: shareText}); return; } catch(e){} }
+    window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank');
+  };
+  const setStatus = (ok, msg) => { const el = document.getElementById('status'); if (!el) return; el.textContent = msg; el.classList.toggle('ok', ok); };
+  if (st.submitted) { setStatus(true, '✓ Answers received. Thank you!'); return; }
+  st.submitted = true;
+  const items = [buildPayload(p)];
+  if (st.draw.entered) items.push({type:'draw', test: TEST ? 1 : 0, phone: st.draw.phone, consent: 1, ts_client: new Date().toISOString(), version: CONFIG.SURVEY_VERSION});
+  flushQueue(items).then(async ok => {
+    const vok = Object.keys(st.audio).length ? await sendVoiceNotes() : true;
+    if (!CONFIG.ENDPOINT) setStatus(false, TEST ? 'Test mode: no endpoint set, so nothing was sent (see console).' : 'Saved on this phone. We\u2019ll send it next time you open this page.');
+    else if (ok && vok) setStatus(true, '✓ Answers received. Thank you!');
+    else if (ok) setStatus(true, '✓ Answers received. (Your voice note may not have uploaded.)');
+    else setStatus(false, 'Saved on this phone. We\u2019ll send it next time you open this page.');
+  });
+};
+
+/* ===================== TEST MODE (?test=1) ===================== */
+function drawTestBar() {
+  const bar = document.getElementById('testbar'); bar.hidden = false;
+  const opts = S.map((s, k) => `<option value="${k}" ${k===st.i?'selected':''}>${k}. ${s.stage!==undefined?STAGES[s.stage].n+' · ':''}${s.id || s.type}</option>`).join('');
+  bar.innerHTML = `<b>TEST</b><span class="tdesc">Saves to the Test tabs · Next works without answers</span>
+    <select id="tjump" aria-label="Jump to screen">${opts}</select>
+    <button id="tfill">Fill random</button><button id="treset">Reset</button>`;
+  document.getElementById('tjump').onchange = e => { navDir = 1; if (!st.t0) st.t0 = Date.now(); go(+e.target.value); };
+  document.getElementById('treset').onclick = () => location.reload();
+  document.getElementById('tfill').onclick = () => {
+    if (!st.t0) st.t0 = Date.now();
+    S.forEach(s => {
+      if (!s.id) return;
+      if (s.type === 'text') st.ans[s.id] = 'Test answer';
+      else if (s.type === 'rank') st.ans[s.id] = s.opts.map(o => o.k).sort(() => Math.random() - .5);
+      else if (s.type === 'map') st.ans[s.id] = 'Uttar Pradesh';
+      else { const o = s.opts.map(norm); const pick = o[Math.floor(Math.random() * o.length)].k; st.ans[s.id] = s.multi ? [pick] : pick; }
+    });
+    SWIPES.forEach(c => { st.swipes[c.id] = Math.random() < .5 ? c.L.k : c.R.k; st.swipeMs[c.id] = 1500; });
+    st.maxStage = STAGES.length - 1;
+    go(S.findIndex(s => s.type === 'draw'));
+  };
+}
+
+render();
+</script>
+</body>
+</html>
