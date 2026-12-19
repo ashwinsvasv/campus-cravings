@@ -5,8 +5,8 @@
  *
  * Tabs it creates:
  *   Responses / Test Responses   one row per completed survey (new question keys become new columns)
- *   Lucky Draw / Test Draw       mobile numbers only; NOT linked to survey answers
  *   Voice / Test Voice           one row per voice note, with a link to the audio file in Drive
+ *   Guide / Analysis plan        what every column means + suggested data cuts (sent by the survey itself)
  * Voice notes are saved in the Drive folders "Campus Cravings voice notes" (and "... (test)").
  */
 const VOICE_FOLDER = 'Campus Cravings voice notes';
@@ -18,12 +18,7 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
     const test = String(data.test) === '1';
     if (data.type === 'audio') return ok_(saveAudio_(data, test));
-    if (data.type === 'draw') {
-      appendRow_(test ? 'Test Draw' : 'Lucky Draw', {
-        ts_server: new Date(), phone: "'" + String(data.phone || '').replace(/\D/g, ''), consent: data.consent, version: data.version
-      });
-      return ok_();
-    }
+    if (data.type === 'guide') { writeGuide_(data); return ok_(); }
     delete data.type;
     data.ts_server = new Date();
     appendRow_(test ? 'Test Responses' : 'Responses', data);
@@ -49,6 +44,27 @@ function appendRow_(sheetName, data) {
   }));
 }
 
+function writeGuide_(data) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const put = (name, rows, widths) => {
+    const sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    const title = sh.getLastRow() ? String(sh.getRange(1, 1).getValue()) : '';
+    if (String(data.force) !== '1' && title.indexOf(data.version) >= 0) return;   // already up to date
+    sh.clear();
+    const w = Math.max.apply(null, rows.map(r => r.length));
+    const grid = rows.map(r => { const c = r.slice(); while (c.length < w) c.push(''); return c; });
+    sh.getRange(1, 1, grid.length, w).setValues(grid).setWrap(true).setVerticalAlignment('top');
+    sh.getRange(1, 1).setFontWeight('bold').setFontSize(13);
+    sh.getRange(2, 1).setFontStyle('italic').setFontColor('#5D606D');
+    sh.getRange(3, 1, 1, w).setFontWeight('bold').setBackground('#FFE3D3');
+    grid.forEach((r, i) => { if (String(r[0]).indexOf('§ ') === 0) sh.getRange(i + 1, 1, 1, w).setFontWeight('bold').setBackground('#FFF4EC').setValue(String(r[0]).slice(2)); });
+    sh.setFrozenRows(3);
+    widths.forEach((px, i) => sh.setColumnWidth(i + 1, px));
+  };
+  put('Guide', data.columns, [170, 120, 320, 110, 170, 380, 200, 320, 280]);
+  put('Analysis plan', data.plan, [50, 170, 280, 420, 300]);
+}
+
 function folder_(name) {
   const it = DriveApp.getFoldersByName(name);
   return it.hasNext() ? it.next() : DriveApp.createFolder(name);
@@ -71,12 +87,4 @@ function ok_(extra) {
 
 function doGet() {
   return ContentService.createTextOutput('Campus Cravings receiver is live.');
-}
-
-/** Run once from the editor to pick a lucky-draw winner (unique numbers only). */
-function pickWinner() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Lucky Draw');
-  const phones = [...new Set(sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]).replace(/\D/g, '')).filter(p => p.length === 10))];
-  const winner = phones[Math.floor(Math.random() * phones.length)];
-  Logger.log('Unique entries: ' + phones.length + ' | Winner: ' + winner);
 }
