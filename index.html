@@ -214,6 +214,8 @@ select.big{width:100%;margin-top:10px;font-size:1rem;padding:14px;border-radius:
 .back-center b{font-size:1.4rem}
 .back-center span{opacity:.85;font-size:.95rem}
 @media (prefers-reduced-motion: reduce){.flipper{transition:none}.back-q{animation:none}}
+.otherbox{margin-top:12px}
+.otherbox[hidden]{display:none}
 footer.credit{position:relative;z-index:1;text-align:center;font-size:.62rem;color:#9a9ca6;padding:6px 16px 14px;line-height:1.55}
 footer.credit a{color:#9a9ca6}
 </style>
@@ -251,7 +253,7 @@ footer.credit a{color:#9a9ca6}
 const CONFIG = {
   // Paste your Google Apps Script web-app URL here (see README.md)
   ENDPOINT: "https://script.google.com/macros/s/AKfycbyEjojhsqcbkGM4TmYk7pMWIMzNhALUSTkT7FwfcI0Nh72Cr2ZDRwxzS9e-doGSticFaA/exec",
-  SURVEY_VERSION: "v3-2026-12-19",
+  SURVEY_VERSION: "v4-2026-12-20",
   SHARE_URL: location.origin + location.pathname,
   VOICE_MAX_SEC: 60
 };
@@ -499,7 +501,7 @@ const S = [
 
   // ---- Stage 6: Last bite
   {id:"q_programme", stage:6, type:"chips", row:true, title:"Almost done! Your programme?",
-    opts:["PGP","PGP-ABM","PGP-SM","IPM","IPMX","Other"]},
+    opts:["PGP","PGP-ABM","PGP-SM","IPM","IPMX","BS-AI","PhD","Other"]},
   {id:"q_year", stage:6, type:"chips", row:true, title:"Which year?", opts:["1st year","2nd year","Other"]},
   {id:"q_state", stage:6, type:"map", title:"Which state or UT are you from?", sub:"Tap it on the map, or pick from the list."},
   {id:"q_diet", stage:6, type:"chips", row:true, title:"What do you eat?",
@@ -626,6 +628,20 @@ function head(s) {
   return `<span class="chip-level">${STAGES[s.stage].n}</span><h2>${titleOf(s)}</h2>${s.sub ? `<p class="sub">${s.sub}</p>` : ''}`;
 }
 function norm(o) { return typeof o === 'string' ? {k:o, a:o} : o; }
+const OTHER_KEYS = ['other', 'Other', 'other_app', 'elsewhere'];
+const otherKeyOf = s => (s.opts || []).map(norm).map(o => o.k).find(k => OTHER_KEYS.includes(k));
+const otherPicked = s => { const k = otherKeyOf(s), v = st.ans[s.id]; return !!k && (Array.isArray(v) ? v.includes(k) : v === k); };
+function otherHTML(s) { return otherKeyOf(s) ? `<div class="otherbox" id="othbox" ${otherPicked(s) ? '' : 'hidden'}><input class="txt" id="oth" maxlength="80" placeholder="Please specify (optional)" autocomplete="off"></div>` : ''; }
+function wireOther(s) {
+  const box = document.getElementById('othbox'); if (!box) return;
+  const el = document.getElementById('oth'); el.value = st.ans[s.id + '_other'] || '';
+  el.oninput = () => { st.ans[s.id + '_other'] = el.value; };
+}
+function syncOther(s) {
+  const box = document.getElementById('othbox'); if (!box) return;
+  const on = otherPicked(s); box.hidden = !on;
+  if (on) setTimeout(() => { const el = document.getElementById('oth'); if (el) el.focus(); }, 50); else st.ans[s.id + '_other'] = '';
+}
 
 RENDERERS.intro = () => {
   $main.innerHTML = `<section class="screen">
@@ -662,8 +678,10 @@ RENDERERS.tiles = (s) => {
   const sel = new Set(s.multi ? (st.ans[s.id] || []) : (st.ans[s.id] ? [st.ans[s.id]] : []));
   $main.innerHTML = `<section class="screen">${head(s)}
     <div class="tiles">${s.opts.map(o => `<button class="tile ${sel.has(o.k)?'on':''}" data-k="${o.k}" aria-pressed="${sel.has(o.k)}">${ico(o,54)}<span>${o.a}</span></button>`).join('')}</div>
+    ${otherHTML(s)}
     ${navHTML(s)}
   </section>`;
+  wireOther(s);
   $main.querySelectorAll('.tile').forEach(b => b.onclick = () => {
     const k = b.dataset.k;
     if (s.multi) {
@@ -677,7 +695,7 @@ RENDERERS.tiles = (s) => {
       sel.clear(); sel.add(k); st.ans[s.id] = k; sfx('select');
     }
     $main.querySelectorAll('.tile').forEach(t => { const on = sel.has(t.dataset.k); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
-    refreshNext(s);
+    syncOther(s); refreshNext(s);
   });
   wireNav(s);
 };
@@ -686,12 +704,14 @@ RENDERERS.chips = (s) => {
   const opts = s.opts.map(norm);
   $main.innerHTML = `<section class="screen">${head(s)}
     <div class="chips ${s.row?'row':''}">${opts.map(o => `<button class="chip ${st.ans[s.id]===o.k?'on':''}" data-k="${o.k}" aria-pressed="${st.ans[s.id]===o.k}">${ico(o,38)}<span>${o.a}</span></button>`).join('')}</div>
+    ${otherHTML(s)}
     ${navHTML(s)}
   </section>`;
+  wireOther(s);
   $main.querySelectorAll('.chip').forEach(b => b.onclick = () => {
     st.ans[s.id] = b.dataset.k; sfx('select');
     $main.querySelectorAll('.chip').forEach(t => { t.classList.toggle('on', t === b); t.setAttribute('aria-pressed', t === b); });
-    refreshNext(s);
+    syncOther(s); refreshNext(s);
   });
   wireNav(s);
 };
@@ -947,6 +967,7 @@ function buildPayload(p) {
   S.forEach(s => {
     if (!s.id) return;
     const v = st.ans[s.id]; out[s.id] = Array.isArray(v) ? v.join('|') : (v ?? '');
+    if (otherKeyOf(s)) out[s.id + '_other'] = (st.ans[s.id + '_other'] || '').trim();
     if (s.type === 'text') out[s.id + '_voice'] = st.audio[s.id] ? `${st.sid}_${s.id}.${extOf(st.audio[s.id].type)}` : '';
   });
   SWIPES.forEach(c => { out['sw_' + c.id] = st.swipes[c.id] || ''; out['swms_' + c.id] = st.swipeMs[c.id] ?? ''; });
@@ -1317,6 +1338,7 @@ function guideRows() {
     const g = GUIDE[s.id] || {};
     const codes = s.opts ? s.opts.map(norm).map(o => o.k === clean(o.a) ? o.k : `${o.k} = ${clean(o.a)}`).join('; ') : (s.type === 'map' ? '36 states/UTs (as named on the map) or Outside India' : '');
     rows.push([s.id, STAGES[s.stage].n, qText(s), typeOf(s), SHOW_TEXT[s.id] || "Always", codes, storedOf(s), g.why || "", g.cut || ""]);
+    if (otherKeyOf(s)) rows.push([`${s.id}_other`, STAGES[s.stage].n, `(typed answer when '${otherKeyOf(s)}' is picked above)`, "Short text", `${s.id} includes '${otherKeyOf(s)}'`, "", "Free text (optional)", "What 'other' actually means.", "Recode into existing options or new ones before analysis."]);
     if (s.type === 'text') rows.push([`${s.id}_voice`, STAGES[s.stage].n, "(voice note for the question above)", "File name", "If recorded", "", "session_id_question.webm / .m4a", "Spoken answer. Find the file via the Voice tab link.", "Transcribe, then code with the text answers."]);
   });
   const plan = [
