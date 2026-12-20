@@ -215,6 +215,11 @@ select.big{width:100%;margin-top:10px;font-size:1rem;padding:14px;border-radius:
 .back-center span{opacity:.85;font-size:.95rem}
 @media (prefers-reduced-motion: reduce){.flipper{transition:none}.back-q{animation:none}}
 .otherbox{margin-top:12px}
+.resume{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.resume-row{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #FFB38A;border-radius:18px;padding:12px 14px;box-shadow:0 2px 10px rgba(40,44,63,.06)}
+.resume-row b{display:block;font-size:1rem}
+.resume-row span{font-size:.85rem;color:var(--grey)}
+.resume-row span b{display:inline;font-size:inherit;color:var(--orange)}
 .otherbox[hidden]{display:none}
 footer.credit{position:relative;z-index:1;text-align:center;font-size:.62rem;color:#9a9ca6;padding:6px 16px 14px;line-height:1.55}
 footer.credit a{color:#9a9ca6}
@@ -253,7 +258,7 @@ footer.credit a{color:#9a9ca6}
 const CONFIG = {
   // Paste your Google Apps Script web-app URL here (see README.md)
   ENDPOINT: "https://script.google.com/macros/s/AKfycbyEjojhsqcbkGM4TmYk7pMWIMzNhALUSTkT7FwfcI0Nh72Cr2ZDRwxzS9e-doGSticFaA/exec",
-  SURVEY_VERSION: "v4-2026-12-20",
+  SURVEY_VERSION: "v5-2026-12-20",
   SHARE_URL: location.origin + location.pathname,
   VOICE_MAX_SEC: 60
 };
@@ -599,6 +604,48 @@ function updateTracker(stage) {
   if (showNote) note.innerHTML = `${ic(8,26)}<span>Answer as if you're on campus right now.</span>`;
 }
 
+
+/* ===================== SAVE & RESUME (same device) ===================== */
+const SAVE_KEY = 'cc_progress_v1';
+const SAVE_DAYS = 14;
+function saveProgress() {
+  if (TEST || st.submitted || !st.t0) return;
+  const cur = S[st.i]; if (!cur || cur.type === 'intro' || cur.type === 'end') return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      v: CONFIG.SURVEY_VERSION, savedAt: Date.now(), i: st.i, hist: st.hist, ans: st.ans, swipes: st.swipes,
+      swipeMs: st.swipeMs, swipeIdx: st.swipeIdx, sid: st.sid, t0: st.t0, maxStage: st.maxStage, lastStage: st.lastStage,
+      resumes: st.resumes || 0, activeMs: activeMs()
+    }));
+  } catch (e) {}
+}
+function loadProgress() {
+  if (TEST) return null;
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (!d || d.v !== CONFIG.SURVEY_VERSION || Date.now() - d.savedAt > SAVE_DAYS * 864e5) return null;
+    if (!S[d.i] || S[d.i].type === 'intro' || S[d.i].type === 'end') return null;
+    return d;
+  } catch (e) { return null; }
+}
+function clearProgress() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+// time actually spent on the survey (pauses while the tab is hidden), so resumed responses keep a meaningful duration
+let _activeBase = 0, _activeSince = null;
+function activeMs() { return _activeBase + (_activeSince ? Date.now() - _activeSince : 0); }
+function startActive() { if (_activeSince === null && document.visibilityState !== 'hidden') _activeSince = Date.now(); }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { if (_activeSince !== null) { _activeBase += Date.now() - _activeSince; _activeSince = null; } saveProgress(); }
+  else if (st.t0 && !st.submitted) startActive();
+});
+window.addEventListener('pagehide', saveProgress);
+setInterval(saveProgress, 2500);
+function resumeProgress(d) {
+  Object.assign(st, {i: d.i, hist: d.hist || [], ans: d.ans || {}, swipes: d.swipes || {}, swipeMs: d.swipeMs || {}, swipeIdx: d.swipeIdx || 0,
+    sid: d.sid, t0: d.t0, maxStage: d.maxStage, lastStage: d.lastStage, resumes: (d.resumes || 0) + 1});
+  _activeBase = d.activeMs || 0; _activeSince = null; startActive();
+  navDir = 1; sfx('forward'); render();
+}
+
 /* ===================== RENDER ===================== */
 const RENDERERS = {};
 function render() {
@@ -608,6 +655,7 @@ function render() {
   RENDERERS[s.type](s);
   if (navDir < 0) { const sc = $main.querySelector('.screen'); if (sc && s.type !== 'swipe') sc.classList.add('back-anim'); }
   if (TEST) drawTestBar();
+  saveProgress();
 }
 
 function navHTML(s, label = 'Next →') {
@@ -656,7 +704,20 @@ RENDERERS.intro = () => {
     <p class="disclaimer">Anonymous: no name, phone or email. Voice notes are optional, heard only by our team and deleted after analysis. Run by IIM Lucknow students for Swiggy's Food for Thought 2.0 case competition. <b>Not an official Swiggy survey.</b></p>
     <div class="cta-wrap"><button class="cta" id="go">Place my order →</button></div>
   </section>`;
-  document.getElementById('go').onclick = () => { if (!st.t0) st.t0 = Date.now(); next(); };
+  document.getElementById('go').onclick = () => { clearProgress(); if (!st.t0) st.t0 = Date.now(); startActive(); next(); };
+  const saved = loadProgress();
+  if (saved) {
+    const sv = S[saved.i], stg = sv.stage !== undefined ? STAGES[sv.stage].n : '';
+    const done = Object.keys(saved.ans || {}).length + Object.keys(saved.swipes || {}).length;
+    const box = document.createElement('div');
+    box.className = 'resume';
+    box.innerHTML = `<div class="resume-row">${ico(STAGES[sv.stage] || {ic:32}, 40)}<div><b>Welcome back! Pick up where you left off?</b><span>You were at <b>${stg}</b> · ${done} answers saved on this phone</span></div></div>
+      <div class="navrow"><button class="cta" id="resumeBtn">Continue →</button></div>
+      <button class="ghost" id="restartBtn">Start over instead</button>`;
+    const wrap = $main.querySelector('.cta-wrap'); wrap.replaceWith(box);
+    document.getElementById('resumeBtn').onclick = () => resumeProgress(saved);
+    document.getElementById('restartBtn').onclick = () => { clearProgress(); sfx('back'); render(); };
+  }
 };
 
 RENDERERS.note = (s) => {
@@ -960,6 +1021,7 @@ function buildPayload(p) {
     type: 'response', test: TEST ? 1 : 0,
     ts_client: new Date().toISOString(), session_id: st.sid, version: CONFIG.SURVEY_VERSION,
     src: params.get('src') || '', duration_sec: st.t0 ? Math.round((Date.now() - st.t0) / 1000) : '',
+    active_sec: Math.round(activeMs() / 1000), resumed: st.resumes || 0,
     attention_pass: st.swipes.s07 === 'attn_pass' ? 1 : 0, persona: p.top,
     mobile: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 1 : 0,
     screen: `${screen.width}x${screen.height}`, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || ''
@@ -1231,7 +1293,7 @@ RENDERERS.end = () => {
 
   const setStatus = (ok, msg) => { const el = document.getElementById('status'); if (!el) return; el.textContent = msg; el.classList.toggle('ok', ok); };
   if (st.submitted) { setStatus(true, '✓ Answers received. Thank you!'); return; }
-  st.submitted = true;
+  st.submitted = true; clearProgress();
   flushQueue([buildPayload(p)]).then(async ok => {
     sendGuide(TEST);
     const vok = Object.keys(st.audio).length ? await sendVoiceNotes() : true;
@@ -1306,6 +1368,8 @@ const META_GUIDE = [
   ["src","Meta","Which teammate's link brought the response (?src=).","Quota tracking only, not analysis.",""],
   ["duration_sec","Meta","Seconds from 'Place my order' to finish.","Review rows under 120 sec.",""],
   ["attention_pass","Meta","1 = passed the attention swipe (s07).","Drop rows with 0.",""],
+  ["active_sec","Meta","Seconds actually spent with the survey open (pauses when the tab is hidden).","Use this instead of duration_sec for speed checks, especially when resumed > 0.",""],
+  ["resumed","Meta","Number of times the student left and came back to continue on the same phone (0 = one sitting).","duration_sec is inflated when resumed > 0.",""],
   ["persona","Meta","Top trait from swipes: speed, value, squad, explorer, planner, comfort.","Segment variable.",""],
   ["trait_speed … trait_comfort","Meta","Persona scores: swipes choosing each trait, plus small nudges from answers.","Use for clustering / segments.",""],
   ["mobile, screen, tz","Meta","Device info for quality checks.","",""],
